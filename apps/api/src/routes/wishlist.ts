@@ -80,13 +80,13 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 // DELETE /api/wishlist/:id — remove item
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const item = await prisma.wishlist.findUnique({ where: { id: req.params.id } });
+    const item = await prisma.wishlist.findUnique({ where: { id: String(req.params.id) } });
     if (!item || item.userId !== req.user!.id) {
       res.status(403).json({ error: 'Sem permissão' });
       return;
     }
 
-    await prisma.wishlist.delete({ where: { id: req.params.id } });
+    await prisma.wishlist.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Item removido da lista de desejos' });
   } catch (error) {
     console.error('Delete wishlist error:', error);

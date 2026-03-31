@@ -42,8 +42,9 @@ router.get('/stores/pending', requireAuth, requireRole('ADMIN'), async (_req: Re
 // PUT /api/admin/stores/:id/approve — aprovar loja
 router.put('/stores/:id/approve', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
   try {
+    const storeId = String(String(req.params.id));
     const store = await prisma.store.update({
-      where: { id: req.params.id },
+      where: { id: storeId },
       data: { approved: true },
     });
     res.json({ store, message: 'Loja aprovada com sucesso' });
@@ -56,7 +57,8 @@ router.put('/stores/:id/approve', requireAuth, requireRole('ADMIN'), async (req:
 // DELETE /api/admin/stores/:id — rejeitar/excluir loja
 router.delete('/stores/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
   try {
-    await prisma.store.delete({ where: { id: req.params.id } });
+    const storeId = String(String(req.params.id));
+    await prisma.store.delete({ where: { id: storeId } });
     res.json({ message: 'Loja removida' });
   } catch (error) {
     console.error('Delete store error:', error);

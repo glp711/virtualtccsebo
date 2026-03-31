@@ -19,7 +19,7 @@ const bookSchema = z.object({
 router.get('/stores/:storeId/books', async (req: Request, res: Response) => {
   try {
     const books = await prisma.book.findMany({
-      where: { storeId: req.params.storeId },
+      where: { storeId: String(req.params.storeId) },
       orderBy: { createdAt: 'desc' },
     });
     res.json({ books });
@@ -32,7 +32,7 @@ router.get('/stores/:storeId/books', async (req: Request, res: Response) => {
 // POST /api/stores/:storeId/books — cadastra livro
 router.post('/stores/:storeId/books', requireAuth, requireRole('STORE_OWNER'), async (req: Request, res: Response) => {
   try {
-    const store = await prisma.store.findUnique({ where: { id: req.params.storeId } });
+    const store = await prisma.store.findUnique({ where: { id: String(req.params.storeId) } });
     if (!store || store.ownerId !== req.user!.id) {
       res.status(403).json({ error: 'Sem permissão' });
       return;
@@ -62,7 +62,7 @@ router.post('/stores/:storeId/books', requireAuth, requireRole('STORE_OWNER'), a
 router.put('/books/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Request, res: Response) => {
   try {
     const book = await prisma.book.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: { store: { select: { ownerId: true } } },
     });
 
@@ -74,7 +74,7 @@ router.put('/books/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Re
     const data = bookSchema.partial().parse(req.body);
 
     const updated = await prisma.book.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data,
     });
 
@@ -93,7 +93,7 @@ router.put('/books/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Re
 router.delete('/books/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Request, res: Response) => {
   try {
     const book = await prisma.book.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: { store: { select: { ownerId: true } } },
     });
 
@@ -102,7 +102,7 @@ router.delete('/books/:id', requireAuth, requireRole('STORE_OWNER'), async (req:
       return;
     }
 
-    await prisma.book.delete({ where: { id: req.params.id } });
+    await prisma.book.delete({ where: { id: String(req.params.id) } });
     res.json({ message: 'Livro removido' });
   } catch (error) {
     console.error('Delete book error:', error);

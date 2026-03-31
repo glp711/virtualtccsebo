@@ -14,7 +14,7 @@ const reviewSchema = z.object({
 router.get('/stores/:storeId/reviews', async (req: Request, res: Response) => {
   try {
     const reviews = await prisma.review.findMany({
-      where: { storeId: req.params.storeId },
+      where: { storeId: String(req.params.storeId) },
       include: { user: { select: { name: true, avatarUrl: true } } },
       orderBy: { createdAt: 'desc' },
     });
@@ -37,7 +37,7 @@ router.post('/stores/:storeId/reviews', requireAuth, async (req: Request, res: R
     const data = reviewSchema.parse(req.body);
 
     // Verificar se loja existe
-    const store = await prisma.store.findUnique({ where: { id: req.params.storeId } });
+    const store = await prisma.store.findUnique({ where: { id: String(req.params.storeId) } });
     if (!store) {
       res.status(404).json({ error: 'Loja não encontrada' });
       return;
@@ -51,14 +51,14 @@ router.post('/stores/:storeId/reviews', requireAuth, async (req: Request, res: R
 
     const review = await prisma.review.upsert({
       where: {
-        userId_storeId: { userId: req.user!.id, storeId: req.params.storeId },
+        userId_storeId: { userId: req.user!.id, storeId: String(req.params.storeId) },
       },
       update: { rating: data.rating, comment: data.comment },
       create: {
         rating: data.rating,
         comment: data.comment,
         userId: req.user!.id,
-        storeId: req.params.storeId,
+        storeId: String(req.params.storeId),
       },
     });
 

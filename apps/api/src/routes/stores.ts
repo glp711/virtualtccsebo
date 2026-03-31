@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 router.get('/:slug', async (req: Request, res: Response) => {
   try {
     const store = await prisma.store.findUnique({
-      where: { slug: req.params.slug, approved: true },
+      where: { slug: String(req.params.slug), approved: true },
       include: {
         owner: { select: { name: true } },
         _count: { select: { books: true, reviews: true } },
@@ -115,7 +115,7 @@ router.post('/', requireAuth, requireRole('STORE_OWNER'), async (req: Request, r
 // PUT /api/stores/:id — edita loja (dono)
 router.put('/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Request, res: Response) => {
   try {
-    const store = await prisma.store.findUnique({ where: { id: req.params.id } });
+    const store = await prisma.store.findUnique({ where: { id: String(req.params.id) } });
     if (!store || store.ownerId !== req.user!.id) {
       res.status(403).json({ error: 'Sem permissão para editar esta loja' });
       return;
@@ -124,7 +124,7 @@ router.put('/:id', requireAuth, requireRole('STORE_OWNER'), async (req: Request,
     const data = storeSchema.partial().parse(req.body);
 
     const updated = await prisma.store.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data,
     });
 
