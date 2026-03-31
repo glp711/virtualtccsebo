@@ -43,8 +43,11 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   res.status(500).json({ error: 'Erro interno do servidor' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 LDG.shop API rodando em http://localhost:${PORT}`);
-});
+// Start server locally (Vercel manages port binding automatically)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 LDG.shop API rodando em http://localhost:${PORT}`);
+  });
+}
 
 export default app;
